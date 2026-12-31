@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1120">
+<title>NDA 1 2027 — Master Study & Fitness Tracker</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #151f32; --text: #f8fafc;
+    --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e;
+    --orange: #f59e0b; --red: #ef4444; --border: #283548;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    margin: 0; padding: 14px; max-width: 760px; margin-inline: auto;
+  }
+  .hero {
+    background: linear-gradient(135deg, #172554, #0f172a);
+    border: 1px solid #1e3a8a; border-radius: 12px; padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 1.2rem; margin: 0; color: var(--accent); }
+  .hero .sub { font-size: 0.74rem; color: #cbd5e1; margin-top: 4px; }
+  .sticky-top {
+    position: sticky; top: 0; background: var(--bg); z-index: 30;
+    padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 4px; text-align: center;
+  }
+  .stat-num { font-size: 1.1rem; font-weight: 700; display: block; }
+  .stat-label { font-size: 0.65rem; color: var(--muted); }
+  .prog-wrap { background: var(--border); height: 7px; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  .prog-bar { background: linear-gradient(90deg, var(--accent), var(--green)); height: 100%; width: 0%; transition: width 0.3s; }
+  .search-row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .search-row input {
+    flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 0.82rem; outline: none;
+  }
+  .search-row button {
+    padding: 7px 12px; border-radius: 8px; border: none;
+    background: var(--accent); color: #0b1120; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+  }
+  .filter-bar { display: flex; gap: 6px; }
+  .filter-btn {
+    flex: 1; padding: 6px 4px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 0.74rem; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--accent); color: #0b1120; font-weight: 700; }
+  .info-box {
+    background: #10203a; border: 1px solid #1e3a5f; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 0.76rem; line-height: 1.45;
+  }
+  .info-box strong { color: var(--accent); }
+  .phase-title {
+    margin: 16px 0 8px; padding: 7px 10px;
+    background: #172554; border-left: 4px solid var(--accent);
+    font-size: 0.84rem; font-weight: 600; border-radius: 4px;
+  }
+  .day-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 11px; padding: 12px; margin-bottom: 10px;
+  }
+  .day-card.locked { border-color: var(--green); background: #052e16; }
+  .day-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .day-title { font-weight: 700; font-size: 0.92rem; }
+  .badge { font-size: 0.68rem; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+  .badge.pending { background: #451a03; color: var(--orange); }
+  .badge.locked { background: #14532d; color: #86efac; }
+  .task {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 5px 0; font-size: 0.8rem; cursor: pointer;
+    border-bottom: 1px dashed rgba(148,163,184,0.12);
+  }
+  .task:last-of-type { border-bottom: none; }
+  .task input[type="checkbox"] {
+    width: 17px; height: 17px; margin-top: 2px; accent-color: var(--green);
+    cursor: pointer; flex-shrink: 0;
+  }
+  .task input:disabled { cursor: not-allowed; opacity: 0.75; }
+  .task .hi { display: block; font-size: 0.72rem; color: var(--muted); }
+  .task.done span.en { text-decoration: line-through; color: var(--muted); }
+  .lock-btn {
+    width: 100%; margin-top: 8px; padding: 9px;
+    border: none; border-radius: 8px; font-weight: 700;
+    font-size: 0.82rem; cursor: pointer;
+    background: var(--accent); color: #0b1120;
+  }
+  .lock-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+  .day-card.locked .lock-btn { background: var(--green); color: #052e16; }
+  .danger-zone {
+    margin: 30px 0 18px; padding: 14px; border-radius: 10px;
+    background: #1f1115; border: 1px solid #451a1a; text-align: center;
+  }
+  .danger-zone p { font-size: 0.74rem; color: #fca5a5; margin: 0 0 8px; }
+  .reset-btn {
+    background: transparent; border: 1px solid var(--red); color: #fca5a5;
+    padding: 7px 14px; border-radius: 7px; font-size: 0.76rem; cursor: pointer;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #052e16; font-weight: 700;
+    padding: 10px 18px; border-radius: 99px; font-size: 0.85rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4); display: none; z-index: 99;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🇮🇳 NDA 1 2027 — Master Tracker (Zero to Topper)</h1>
+  <div class="sub">1 Jan – 11 Apr 2027 (101 Days) • 20 Din Pehle Syllabus Finish • Offline Ready</div>
+</div>
+
+<div class="sticky-top">
+  <div class="stats">
+    <div class="stat-box"><span class="stat-num" id="s-done" style="color:var(--green)">0</span><span class="stat-label">🥳 Locked (P)</span></div>
+    <div class="stat-box"><span class="stat-num" id="s-pend" style="color:var(--orange)">101</span><span class="stat-label">⏳ Pending</span></div>
+    <div class="stat-box"><span class="stat-num" id="s-pct" style="color:var(--accent)">0%</span><span class="stat-label">Progress</span></div>
+    <div class="stat-box"><span class="stat-num" id="s-left">101</span><span class="stat-label">Days Left</span></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+  <div class="search-row">
+    <input type="number" id="day-search" min="1" max="101" placeholder="Day number search karein (1 - 101)...">
+    <button onclick="searchDay()">Go 🔍</button>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All (101)</button>
+    <button class="filter-btn" onclick="setFilter('pending', this)">Pending</button>
+    <button class="filter-btn" onclick="setFilter('locked', this)">Locked</button>
+    <button class="filter-btn" onclick="jumpNextPending()">⤵ Next</button>
+  </div>
+</div>
+
+<div class="info-box">
+  <strong>📌 Daily Study Target (Total ~8.5 hr + 45 min Fitness):</strong><br>
+  • <strong>Maths (3 hr)</strong> | <strong>English (1.5 hr)</strong> | <strong>Physics (1 hr)</strong> | <strong>Chemistry (45m)</strong> | <strong>Bio (30m)</strong><br>
+  • <strong>History/Polity (45m)</strong> | <strong>Geo/Eco (30m)</strong> | <strong>Current Affairs (20m)</strong> | <strong>Running & Fit (45m)</strong><br>
+  <em>Har Sunday sirf pichhle hafte ka Pending Backlog aur Revision karein!</em>
+</div>
+
+<div id="tracker"></div>
+
+<div class="danger-zone">
+  <p>⚠️ Danger Zone — Galti se reset na ho isliye yeh option sabse neeche rakha gaya hai.</p>
+  <button class="reset-btn" onclick="safeFullReset()">🔄 Poora Tracker Reset Karein</button>
+</div>
+
+<div class="toast" id="toast">🎉🥳 Shabash! Day Permanently Locked! 💪🔥</div>
+
+<script>
+const STORAGE_KEY = "nda_1_2027_bilingual_master_v3";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e) { state = {}; }
+let currentFilter = "all";
+
+const mathsT = [
+  ["Sets & Venn Diagrams", "समुच्चय और वेन आरेख"], ["Relations & Functions", "संबंध एवं फलन"],
+  ["Complex Numbers Pt 1", "सम्मिश्र संख्याएँ भाग 1"], ["Complex Numbers Pt 2", "सम्मिश्र संख्याएँ भाग 2"],
+  ["Quadratic Equations", "द्विघात समीकरण"], ["AP / GP / HP Series", "समांतर, गुणोत्तर व हरात्मक श्रेणी"],
+  ["Permutations & Combinations", "क्रमचय और संचय"], ["Binomial Theorem", "द्विपद प्रमेय"],
+  ["Logarithms & Binary", "लघुगणक एवं द्विआधारी संख्याएँ"], ["Matrices & Determinants Pt 1", "आव्यूह एवं सारणिक भाग 1"],
+  ["Matrices & Determinants Pt 2", "आव्यूह एवं सारणिक भाग 2"], ["Trigonometric Ratios", "त्रिकोणमितीय अनुपात"],
+  ["Trigonometric Equations", "त्रिकोणमितीय समीकरण"], ["Inverse Trigonometry", "प्रतिलोम त्रिकोणमिति"],
+  ["Heights & Distances", "ऊँचाई और दूरी"], ["Straight Lines", "सरल रेखाएँ"],
+  ["Circles", "वृत्त"], ["Parabola, Ellipse & Hyperbola", "परवलय, दीर्घवृत्त व अतिपरवलय"],
+  ["Limits & Continuity", "सीमा और सांतत्य"], ["Differentiation Pt 1", "अवकलन भाग 1"],
+  ["Differentiation Pt 2", "अवकलन भाग 2"], ["Application of Derivatives", "अवकलज के अनुप्रयोग"],
+  ["Indefinite Integration", "अनिश्चित समाकलन"], ["Definite Integration", "निश्चित समाकलन"],
+  ["Differential Equations", "अवकल समीकरण"], ["Vectors", "सदिश बीजगणित"],
+  ["3D Geometry", "त्रिविमीय ज्यामिति"], ["Statistics", "सांख्यिकी"], ["Probability", "प्रायिकता"]
+];
+const engT = [
+  ["Tenses + 20 Vocab", "काल + 20 शब्दार्थ"], ["Subject-Verb Agreement + 20 Vocab", "कर्ता-क्रिया समझौता + 20 शब्दार्थ"],
+  ["Nouns & Pronouns + 20 Vocab", "संज्ञा व सर्वनाम + 20 शब्दार्थ"], ["Adjectives & Adverbs + 20 Vocab", "विशेषण व क्रियाविशेषण + 20 शब्दार्थ"],
+  ["Prepositions + 20 Vocab", "संबंधबोधक + 20 शब्दार्थ"], ["Conjunctions & Articles + 20 Vocab", "समुच्चयबोधक व आर्टिकल + 20 शब्दार्थ"],
+  ["Active/Passive & Narration", "वाच्य और प्रत्यक्ष/अप्रत्यक्ष"], ["Spotting Errors Drill", "त्रुटि पहचान अभ्यास"],
+  ["Idioms & Phrases", "मुहावरे और वाक्यांश"], ["Sentence Ordering (PQRS)", "वाक्य क्रम व्यवस्था"],
+  ["Fill in the Blanks & Passage", "रिक्त स्थान व गद्यांश"]
+];
+const phyT = [
+  ["Units & Dimensions", "मात्रक एवं विमाएँ"], ["Motion & Kinematics", "गति एवं शुद्धगतिकी"],
+  ["Laws of Motion & Friction", "गति के नियम व घर्षण"], ["Work, Energy & Power", "कार्य, ऊर्जा और शक्ति"],
+  ["Gravitation", "गुरुत्वाकर्षण"], ["Heat & Thermodynamics", "ऊष्मा और ऊष्मागतिकी"],
+  ["Sound & Waves", "ध्वनि और तरंगें"], ["Optics (Mirrors & Lenses)", "प्रकाशिकी (दर्पण व लेंस)"],
+  ["Electricity & Circuits", "विद्युत और परिपथ"], ["Magnetism & Modern Physics", "चुंबकत्व और आधुनिक भौतिकी"]
+];
+const chemT = [
+  ["Matter & Atomic Structure", "पदार्थ और परमाणु संरचना"], ["Periodic Table", "आवर्त सारणी"],
+  ["Chemical Bonding", "रासायनिक बंधन"], ["Acids, Bases & Salts", "अम्ल, क्षार और लवण"],
+  ["Metals & Non-Metals", "धातु और अधातु"], ["Carbon & Organic Basics", "कार्बन एवं यौगिक"]
+];
+const bioT = [
+  ["Cell & Tissues", "कोशिका और ऊतक"], ["Digestive & Respiratory System", "पाचन और श्वसन तंत्र"],
+  ["Blood & Heart", "रक्त और हृदय"], ["Vitamins & Diseases", "विटामिन और रोग"], ["Plant Kingdom", "पादप जगत"]
+];
+const hpT = [
+  ["Mod Hist: 1857 Revolt", "आधुनिक इतिहास: 1857 की क्रांति"], ["Mod Hist: INC & Freedom Struggle", "कांग्रेस व स्वतंत्रता संग्राम"],
+  ["Anc Hist: Indus, Vedic, Maurya", "प्राचीन इतिहास: सिंधु, वैदिक, मौर्य"], ["Med Hist: Sultanate & Mughals", "मध्यकालीन: सल्तनत व मुगल"],
+  ["Polity: Constitution & Rights", "संविधान व मौलिक अधिकार"], ["Polity: Parliament & Judiciary", "संसद व न्यायपालिका"]
+];
+const geT = [
+  ["India Geo: Mountains & Rivers", "भारत का भूगोल: पर्वत व नदियाँ"], ["India Geo: Climate & Soils", "जलवायु और मिट्टी"],
+  ["World Geo: Atmosphere & Oceans", "वायुमंडल और महासागर"], ["Basic Economy & Budgets", "अर्थव्यवस्था व बजट मूल बातें"]
+];
+
+function buildDays() {
+  const start = new Date(2027, 0, 1); // 1 Jan 2027
+  const total = 101; // Ends 11 Apr 2027
+  const days = [];
+  for (let i = 0; i < total; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const isSunday = d.getDay() === 0;
+    const dateStr = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    const phase = i < 45 ? 1 : (i < 81 ? 2 : 3); // Day 82-101 (last 20 days) = Mocks & Revision
+    const pick = (arr) => arr[i % arr.length];
+
+    const m = isSunday ? ["Pending Maths Backlog + Formulas", "पिछला बाकी गणित + सूत्र रिवीजन"] :
+      (phase === 3 ? [`Full Maths PYQ Mock #${i - 80}`, `पूरा गणित PYQ मॉक टेस्ट #${i - 80}`] : pick(mathsT));
+    const e = isSunday ? ["Weekly 100 Vocab Revision", "साप्ताहिक 100 शब्दार्थ दोहराव"] :
+      (phase === 3 ? [`50-Q English Mock #${i - 80}`, `अंग्रेजी 50 प्रश्न मॉक #${i - 80}`] : pick(engT));
+    const p = phase === 3 ? ["Physics Formula & PYQ Revision", "भौतिकी सूत्र और PYQ रिवीजन"] : pick(phyT);
+    const c = phase === 3 ? ["Chemistry One-Shot Revision", "रसायन वन-शॉट रिवीजन"] : pick(chemT);
+    const b = phase === 3 ? ["Biology Key Facts Revision", "जीव विज्ञान मुख्य तथ्य रिवीजन"] : pick(bioT);
+    const hp = phase === 3 ? ["History & Polity Marathon Rev", "इतिहास और राजव्यवस्था मैराथन"] : pick(hpT);
+    const ge = phase === 3 ? ["Geo/Eco Maps & Facts Rev", "भूगोल/अर्थव्यवस्था मैप रिवीजन"] : pick(geT);
+
+    days.push({
+      id: "day_" + (i + 1), num: i + 1, date: dateStr, phase, isSunday,
+      tasks: [
+        { k: "fit", en: "Fitness (45m): Running + Pushups/Stretching", hi: "फिटनेस: दौड़ (1.6-2.4 km) + पुशअप्स व स्ट्रेचिंग" },
+        { k: "math", en: `Maths (3 hr): ${m[0]}`, hi: m[1] },
+        { k: "eng", en: `English (1.5 hr): ${e[0]}`, hi: e[1] },
+        { k: "phy", en: `Physics (1 hr): ${p[0]}`, hi: p[1] },
+        { k: "chem", en: `Chemistry (45m): ${c[0]}`, hi: c[1] },
+        { k: "bio", en: `Biology (30m): ${b[0]}`, hi: b[1] },
+        { k: "hp", en: `History & Polity (45m): ${hp[0]}`, hi: hp[1] },
+        { k: "ge", en: `Geo & Eco (30m): ${ge[0]}`, hi: ge[1] },
+        { k: "ca", en: "Current Affairs (20m): Daily Defence & India News", hi: "करेंट अफेयर्स: रोज़ के रक्षा व देश के समाचार" }
+      ]
+    });
+  }
+  return days;
+}
+
+const ALL_DAYS = buildDays();
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function toggleTask(dayId, key) {
+  if (!state[dayId]) state[dayId] = { locked: false, tasks: {} };
+  if (state[dayId].locked) return;
+  state[dayId].tasks[key] = !state[dayId].tasks[key];
+  save(); render();
+}
+
+function lockDay(dayId) {
+  if (!state[dayId] || state[dayId].locked) return;
+  if (!confirm("Pakka LOCK kar dein? Lock hone ke baad yeh din untick ya edit nahi hoga!")) return;
+  state[dayId].locked = true;
+  save(); render();
+  const t = document.getElementById("toast");
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2800);
+}
+
+function safeFullReset() {
+  const ans = prompt("Galti se reset na ho, isliye neeche bade aksharon mein RESET likhein:");
+  if (ans !== "RESET") {
+    alert("Reset cancel kar diya gaya.");
+    return;
+  }
+  state = {};
+  save(); render();
+  alert("Poora tracker fresh reset ho gaya hai!");
+}
+
+function searchDay() {
+  const val = parseInt(document.getElementById("day-search").value, 10);
+  if (!val || val < 1 || val > 101) {
+    alert("Kripya 1 se 101 ke beech koi day number daalein.");
+    return;
+  }
+  setFilter("all", document.querySelector(".filter-btn"));
+  setTimeout(() => {
+    const el = document.getElementById("card_day_" + val);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 100);
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  render();
+}
+
+function jumpNextPending() {
+  const next = ALL_DAYS.find(d => !(state[d.id] && state[d.id].locked));
+  if (!next) { alert("🎉🥳 Shabash! Saare 101 din complete ho gaye!"); return; }
+  setFilter("all", document.querySelector(".filter-btn"));
+  setTimeout(() => {
+    const el = document.getElementById("card_" + next.id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 100);
+}
+
+function render() {
+  const container = document.getElementById("tracker");
+  container.innerHTML = "";
+  let lockedCount = 0, lastPhase = 0;
+  const phaseNames = {
+    1: "Phase 1: Foundation & High-Weightage (1 Jan – 14 Feb)",
+    2: "Phase 2: Syllabus Finish — 20 Din Pehle (15 Feb – 22 Mar)",
+    3: "Phase 3: Final 20 Days — Full Mocks & Revision (23 Mar – 11 Apr)"
+  };
+
+  ALL_DAYS.forEach(day => {
+    const dState = state[day.id] || { locked: false, tasks: {} };
+    if (dState.locked) lockedCount++;
+    if (currentFilter === "pending" && dState.locked) return;
+    if (currentFilter === "locked" && !dState.locked) return;
+
+    if (day.phase !== lastPhase) {
+      const pEl = document.createElement("div");
+      pEl.className = "phase-title";
+      pEl.textContent = phaseNames[day.phase];
+      container.appendChild(pEl);
+      lastPhase = day.phase;
+    }
+
+    const allDone = day.tasks.every(t => dState.tasks[t.k]);
+    const card = document.createElement("div");
+    card.id = "card_" + day.id;
+    card.className = "day-card" + (dState.locked ? " locked" : "");
+
+    const tasksHtml = day.tasks.map(t => {
+      const checked = !!dState.tasks[t.k];
+      return '<label class="task ' + (checked ? 'done' : '') + '">' +
+        '<input type="checkbox" ' + (checked ? 'checked ' : '') + (dState.locked ? 'disabled ' : '') +
+        'onchange="toggleTask(\'' + day.id + '\',\'' + t.k + '\')">' +
+        '<div><span class="en">' + t.en + '</span><span class="hi">' + t.hi + '</span></div></label>';
+    }).join("");
+
+    card.innerHTML =
+      '<div class="day-header">' +
+        '<div class="day-title">Day ' + day.num + ' — ' + day.date + (day.isSunday ? ' (Sunday)' : '') + '</div>' +
+        '<div class="badge ' + (dState.locked ? 'locked' : 'pending') + '">' + (dState.locked ? '🥳 LOCKED (P)' : '⏳ PENDING') + '</div>' +
+      '</div>' + tasksHtml +
+      '<button class="lock-btn" ' + (dState.locked || !allDone ? 'disabled ' : '') +
+      'onclick="lockDay(\'' + day.id + '\')">' +
+      (dState.locked ? '🎉🥳 LOCKED! Well Done Champion ✅' : (allDone ? 'Click to LOCK DAY (Present) 🎉' : 'Complete all 9 tasks to lock')) +
+      '</button>';
+    container.appendChild(card);
+  });
+
+  const pct = Math.round((lockedCount / ALL_DAYS.length) * 100);
+  document.getElementById("s-done").textContent = lockedCount;
+  document.getElementById("s-pend").textContent = ALL_DAYS.length - lockedCount;
+  document.getElementById("s-pct").textContent = pct + "%";
+  document.getElementById("prog-bar").style.width = pct + "%";
+  document.getElementById("s-left").textContent = ALL_DAYS.length - lockedCount;
+}
+
+render();
+</script>
+</body>
+</html>
